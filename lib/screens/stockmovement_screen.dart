@@ -101,177 +101,139 @@ class _StockMovementScreenState extends State<StockMovementScreen> {
         title: Text('Gestion du Stock'),
         backgroundColor: Colors.blue,
       ),
-      body: Column(
-        children: [
-          // Informations du produit
-          Container(
-            padding: EdgeInsets.all(16),
-            color: Colors.grey[100],
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _currentProduct?.name ?? '',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text('Stock actuel: ${_currentProduct?.quantity ?? 0} unités'),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: (_currentProduct?.quantity ?? 0) <= 5 ? Colors.red : Colors.green,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
-                    (_currentProduct?.quantity ?? 0) <= 5 ? 'Stock faible' : 'Stock OK',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Formulaire de mise à jour
-          Container(
-            padding: EdgeInsets.all(16),
-            child: Card(
-              child: Padding(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16), // pour éviter que le bouton touche le bas
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Informations du produit
+              Container(
                 padding: EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                color: Colors.grey[100],
+                child: Row(
                   children: [
-                    Text(
-                      'Mettre à jour le stock',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                    SizedBox(height: 16),
-                    
-                    // Type de mouvement
-                    Row(
-                      children: [
-                        Expanded(
-                          child: RadioListTile<MovementType>(
-                            title: Text('Entrée'),
-                            value: MovementType.entry,
-                            groupValue: _selectedType,
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedType = value!;
-                              });
-                            },
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _currentProduct?.name ?? '',
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                           ),
-                        ),
-                        Expanded(
-                          child: RadioListTile<MovementType>(
-                            title: Text('Sortie'),
-                            value: MovementType.exit,
-                            groupValue: _selectedType,
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedType = value!;
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    
-                    SizedBox(height: 16),
-                    
-                    // Quantité
-                    TextField(
-                      controller: _quantityController,
-                      decoration: InputDecoration(
-                        labelText: 'Quantité',
-                        border: OutlineInputBorder(),
+                          SizedBox(height: 4),
+                          Text('Stock actuel: ${_currentProduct?.quantity ?? 0} unités'),
+                        ],
                       ),
-                      keyboardType: TextInputType.number,
                     ),
-                    
-                    SizedBox(height: 16),
-                    
-                    // Description
-                    TextField(
-                      controller: _descriptionController,
-                      decoration: InputDecoration(
-                        labelText: 'Description (optionnel)',
-                        border: OutlineInputBorder(),
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: (_currentProduct?.quantity ?? 0) <= 5 ? Colors.red : Colors.green,
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      maxLines: 2,
-                    ),
-                    
-                    SizedBox(height: 16),
-                    
-                    // Bouton de mise à jour
-                    ElevatedButton(
-                      onPressed: _updateStock,
-                      child: Text('Mettre à jour le stock'),
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: Size(double.infinity, 50),
+                      child: Text(
+                        (_currentProduct?.quantity ?? 0) <= 5 ? 'Stock faible' : 'Stock OK',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ),
 
-          // Historique des mouvements
-          Expanded(
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Historique des mouvements',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              // Formulaire de mise à jour
+              Padding(
+                padding: EdgeInsets.all(16),
+                child: Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Mettre à jour le stock', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: RadioListTile<MovementType>(
+                                title: Text('Entrée'),
+                                value: MovementType.entry,
+                                groupValue: _selectedType,
+                                onChanged: (value) => setState(() => _selectedType = value!),
+                              ),
+                            ),
+                            Expanded(
+                              child: RadioListTile<MovementType>(
+                                title: Text('Sortie'),
+                                value: MovementType.exit,
+                                groupValue: _selectedType,
+                                onChanged: (value) => setState(() => _selectedType = value!),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16),
+                        TextField(
+                          controller: _quantityController,
+                          decoration: InputDecoration(labelText: 'Quantité', border: OutlineInputBorder()),
+                          keyboardType: TextInputType.number,
+                        ),
+                        SizedBox(height: 16),
+                        TextField(
+                          controller: _descriptionController,
+                          decoration: InputDecoration(labelText: 'Description (optionnel)', border: OutlineInputBorder()),
+                          maxLines: 2,
+                        ),
+                        SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: _updateStock,
+                          child: Text('Mettre à jour le stock'),
+                          style: ElevatedButton.styleFrom(minimumSize: Size(double.infinity, 50)),
+                        ),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: 8),
-                  Expanded(
-                    child: _movements.isEmpty
-                        ? Center(
-                            child: Text('Aucun mouvement enregistré'),
-                          )
-                        : ListView.builder(
-                            itemCount: _movements.length,
-                            itemBuilder: (context, index) {
-                              final movement = _movements[index];
-                              return Card(
-                                child: ListTile(
-                                  leading: Icon(
-                                    movement.type == MovementType.entry
-                                        ? Icons.arrow_upward
-                                        : Icons.arrow_downward,
-                                    color: movement.type == MovementType.entry
-                                        ? Colors.green
-                                        : Colors.red,
-                                  ),
-                                  title: Text(movement.description),
-                                  subtitle: Text(
-                                    '${movement.type == MovementType.entry ? '+' : '-'}${movement.quantity} unités\n'
-                                    '${_formatDate(movement.createdAt)}',
-                                  ),
-                                  isThreeLine: true,
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                ],
+                ),
               ),
-            ),
+
+              // Historique des mouvements
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Historique des mouvements', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    SizedBox(height: 8),
+                    _movements.isEmpty
+                        ? Center(child: Text('Aucun mouvement enregistré'))
+                        : ListView.builder(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemCount: _movements.length,
+                      itemBuilder: (context, index) {
+                        final movement = _movements[index];
+                        return Card(
+                          child: ListTile(
+                            leading: Icon(
+                              movement.type == MovementType.entry ? Icons.arrow_upward : Icons.arrow_downward,
+                              color: movement.type == MovementType.entry ? Colors.green : Colors.red,
+                            ),
+                            title: Text(movement.description),
+                            subtitle: Text(
+                              '${movement.type == MovementType.entry ? '+' : '-'}${movement.quantity} unités\n'
+                                  '${_formatDate(movement.createdAt)}',
+                            ),
+                            isThreeLine: true,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

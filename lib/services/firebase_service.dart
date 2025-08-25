@@ -16,26 +16,21 @@ class FirebaseService {
   // Synchroniser un produit
   Future<void> syncProduct(Product product) async {
     try {
-      String? imageUrl;
-      
-      // Upload de l'image si elle existe
-      if (product.imagePath != null && product.imagePath!.isNotEmpty) {
-        imageUrl = await _uploadImage(product.imagePath!, 'products/${product.id}');
-      }
+      // 🔥 Sauvegarde Firestore uniquement, sans image
+      await _firestore.collection('products').doc(product.id.toString()).set({
+        'name': product.name,
+        'quantity': product.quantity,
+        'price': product.price,
+        'imageUrl': product.imagePath, // tu peux laisser null ou garder l'URL si elle existe déjà
+      }, SetOptions(merge: true));
 
-      final productData = product.toMap();
-      if (imageUrl != null) {
-        productData['imageUrl'] = imageUrl;
-      }
-
-      await _firestore
-          .collection('products')
-          .doc(product.id.toString())
-          .set(productData);
+      print("✅ Produit synchronisé : ${product.name}");
     } catch (e) {
-      print('Erreur lors de la synchronisation du produit: $e');
+      print("❌ Erreur lors de la synchronisation du produit ${product.name} : $e");
     }
   }
+
+
 
   // Synchroniser tous les produits
   Future<void> syncAllProducts(List<Product> products) async {
@@ -57,10 +52,25 @@ class FirebaseService {
 
   // Upload d'image vers Firebase Storage
   Future<String> _uploadImage(String imagePath, String storagePath) async {
-    File file = File(imagePath);
-    TaskSnapshot snapshot = await _storage.ref().child(storagePath).putFile(file);
-    return await snapshot.ref.getDownloadURL();
+    final file = File(imagePath);
+    if (!file.existsSync()) {
+      throw Exception("Image locale introuvable : $imagePath");
+    }
+
+    try {
+      final ref = _storage.ref().child(storagePath);
+      final uploadTask = ref.putFile(file);
+
+      final snapshot = await uploadTask;
+      final url = await snapshot.ref.getDownloadURL();
+      return url;
+    } catch (e) {
+      print('Erreur upload image: $e');
+      rethrow;
+    }
   }
+
+
 
   // Récupérer les produits depuis Firebase
   Future<List<Product>> getProductsFromFirebase() async {
@@ -76,31 +86,31 @@ class FirebaseService {
       return [];
     }
   }
+
   Future<void> enableAutoSync() async {
-  // Écouter les changements en temps réel
-  _firestore.collection('products').snapshots().listen((snapshot) {
-    // Synchroniser avec la base locale
-  });
-}
-
-// Synchronisation bidirectionnelle
-Future<void> syncWithFirebase() async {
-  try {
-    // Envoyer les données locales
-    final localProducts = await DatabaseService().getAllProducts();
-    for (Product product in localProducts) {
-      await syncProduct(product);
-    }
-    
-    // Récupérer les données Firebase
-    final firebaseProducts = await getProductsFromFirebase();
-    for (Product product in firebaseProducts) {
-      await DatabaseService().insertProduct(product);
-    }
-  } catch (e) {
-    print('Erreur de synchronisation: $e');
+    // Écouter les changements en temps réel
+    _firestore.collection('products').snapshots().listen((snapshot) {
+      // Synchroniser avec la base locale
+    });
   }
-}
 
+  // Synchronisation bidirectionnelle
+  Future<void> syncWithFirebase() async {
+    try {
+      // Envoyer les données locales
+      final localProducts = await DatabaseService().getAllProducts();
+      for (Product product in localProducts) {
+        await syncProduct(product);
+      }
+
+      // Récupérer les données Firebase
+      final firebaseProducts = await getProductsFromFirebase();
+      for (Product product in firebaseProducts) {
+        await DatabaseService().insertProduct(product);
+      }
+    } catch (e) {
+      print('Erreur de synchronisation: $e');
+    }
+  }
 
 }
