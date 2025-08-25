@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../models/product.dart';
 import '../screens/add_product_screen.dart';
 import '../screens/stockmovement_screen.dart';
+import '../services/database_service.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -18,7 +19,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formatter = NumberFormat.currency(locale: 'fr_FR', symbol: '€');
+    final formatter = NumberFormat.currency(locale: 'fr_FR', symbol: 'FCFA');
     
     return Card(
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -117,6 +118,40 @@ class ProductCard extends StatelessWidget {
                       );
                       if (onUpdate != null) onUpdate!();
                       break;
+                    case 'delete':
+                      bool confirm = await showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text('Confirmer la suppression'),
+                          content: Text('Êtes-vous sûr de vouloir supprimer ce produit ?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(false),
+                              child: Text('Annuler'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(true),
+                              child: Text('Supprimer'),
+                            ),
+                          ],
+                        ),
+                      ) ?? false;
+
+                      if (confirm) {
+                        try {
+                          await DatabaseService().deleteProduct(product.id!); // supprime le produit
+                          if (onUpdate != null) onUpdate!(); // met à jour l'UI si nécessaire
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Produit supprimé avec succès')),
+                          );
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Erreur lors de la suppression: $e')),
+                          );
+                        }
+                      }
+                      break;
+
                   }
                 },
                 itemBuilder: (context) => [
@@ -137,6 +172,16 @@ class ProductCard extends StatelessWidget {
                         Icon(Icons.move_up),
                         SizedBox(width: 8),
                         Text('Gérer le stock'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete),
+                        SizedBox(width: 8),
+                        Text('Supprimer'),
                       ],
                     ),
                   ),

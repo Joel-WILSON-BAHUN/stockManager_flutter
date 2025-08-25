@@ -59,8 +59,13 @@ class DatabaseService {
   // Opérations sur les produits
   Future<int> insertProduct(Product product) async {
     final db = await database;
-    return await db.insert('products', product.toMap());
+    return await db.insert(
+      'products',
+      product.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace, // ← remplace si l'ID existe déjà
+    );
   }
+
 
   Future<List<Product>> getAllProducts() async {
     final db = await database;

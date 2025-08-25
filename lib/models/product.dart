@@ -39,12 +39,17 @@ class Product {
       name: map['name'] ?? '',
       category: map['category'] ?? '',
       quantity: map['quantity']?.toInt() ?? 0,
-      price: map['price']?.toDouble() ?? 0.0,
+      price: (map['price'] != null) ? map['price'].toDouble() : 0.0,
       imagePath: map['imagePath'],
-      createdAt: DateTime.parse(map['createdAt']),
-      updatedAt: DateTime.parse(map['updatedAt']),
+      createdAt: map['createdAt'] != null
+          ? DateTime.parse(map['createdAt'])
+          : DateTime.now(),
+      updatedAt: map['updatedAt'] != null
+          ? DateTime.parse(map['updatedAt'])
+          : DateTime.now(),
     );
   }
+
 
   Product copyWith({
     int? id,

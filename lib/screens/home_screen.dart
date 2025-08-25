@@ -3,6 +3,8 @@ import '../models/product.dart';
 import '../services/database_service.dart';
 import '../widgets/product_card.dart';
 import 'add_product_screen.dart';
+import 'package:stock_manager/services/firebase_service.dart';
+
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -53,18 +55,39 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text('StockManager'),
         backgroundColor: Colors.blue,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(18), // arrondi en bas
+          ),
+        ),
         actions: [
           IconButton(
             icon: Icon(Icons.sync),
-            onPressed: () {
+            onPressed: () async {
               // TODO: Synchroniser avec Firebase
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Synchronisation en cours...')),
               );
+
+              try {
+                // Lancer la synchronisation locale <-> Firebase
+                await FirebaseService().syncWithFirebase();
+
+                // Message de succès
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Synchronisation réussie ✅')),
+                );
+              } catch (e) {
+                // Message d'erreur
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Erreur de synchronisation ❌: $e')),
+                );
+              }
             },
           ),
         ],
       ),
+
       body: Column(
         children: [
           // Barre de recherche
@@ -130,6 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         product: _filteredProducts[index],
                         onTap: () {
                           // Navigation vers les détails du produit
+
                         },
                         onUpdate: _loadProducts,
                       );

@@ -219,7 +219,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               TextFormField(
                 controller: _priceController,
                 decoration: InputDecoration(
-                  labelText: 'Prix (€)',
+                  labelText: 'Prix (FCFA)',
                   border: OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
